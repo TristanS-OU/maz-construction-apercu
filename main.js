@@ -66,13 +66,13 @@
     }
     function relancer() { if (!boucle) boucle = requestAnimationFrame(pas); }
 
-    var file = [], pris = {};
+    var file = [], pris = {}, repris = {};
     [16, 4, 2, 1].forEach(function (saut) { for (var i = 0; i < N; i += saut) if (!pris[i]) { pris[i] = 1; file.push(i); } });
     function charger() {
       if (!file.length) return;
       var n = file.shift();
       fetch('/maz-construction-apercu/seq/' + dossier + '/' + ('00' + (n + 1)).slice(-3) + '.jpg').then(function (r) { if (!r.ok) throw 0; return r.blob(); })
-        .then(function (b) { blobs[n] = b; if (!boucle) decoder(); }).catch(function () {}).then(charger);
+        .then(function (b) { blobs[n] = b; if (!boucle) decoder(); }).catch(function () { if (!repris[n]) { repris[n] = 1; file.push(n); } }).then(charger); /* un second essai si le serveur refuse une image */
     }
     for (var i = 0; i < 6; i++) charger();
     addEventListener('scroll', relancer, { passive: true });
